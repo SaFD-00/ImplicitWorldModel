@@ -1,22 +1,17 @@
-# 앱별 더미 데이터 시드 — 공용 규약 (§6-e)
+# 시험 AVD 더미데이터 시드
 
-setup-emulator §6-e 에서 explorable 앱에 소량(앱당 3~5건)의 더미 데이터를 넣어, collector 가 리스트/상세/편집 화면을 탐색할 콘텐츠를 확보한다. 모든 시더는 **venv-free**(plain adb: on-device `sqlite3` / `content insert` / `am` intent / `adb push` + MediaStore broadcast).
+[기기 준비](device.md)에서 확인한 시험용 AVD에 더미데이터를 넣을 때 사용한다. 앱별 레시피는 과거 Pixel 6 AVD에서 확인했으므로 현재 앱 버전·스키마와 설치 상태를 대조한다. 작업 범위와 앱은 요청을 따르며 실계정 기기나 다른 작업의 AVD에는 이 절차를 적용하지 않는다.
 
-이 파일은 모든 시더가 따르는 공용 규약이다. 앱별 명령은:
-- [seed-pim.md](seed-pim.md) — 연락처 · 시계 알람 · 캘린더 · SMS
-- [seed-notes-tasks.md](seed-notes-tasks.md) — Markor · Simple Notes · org.tasks · Joplin
-- [seed-media-misc.md](seed-media-misc.md) — RetroMusic · OpenTracks · Broccoli · Expense
-
-> 레시피는 MobileGPT-V2 `setup-emulator` 에서 **Pixel6/API36 실삽입·UI 검증**된 것을 가져왔고, **Monkey-Collector 의 Pixel6-2/API33 에서 카탈로그 교집합(연락처·Simple Calendar·Markor·org.tasks·RetroMusic·OpenTracks·Joplin) 재검증 완료**. `$SER` = 대상 serial(예 `emulator-5554`).
-
-> **MC 카탈로그 스코프**: Simple Notes·Simple Clock·Simple SMS·Broccoli·Expense 는 현재 `catalog/apps.csv` 에 없어 자연 skip(`has` 가드). 카탈로그에 추가되면 그대로 동작한다.
+- [연락처·시계 알람·캘린더·SMS](seed-pim.md)
+- [Markor·Simple Notes·Tasks·Joplin](seed-notes-tasks.md)
+- [RetroMusic·OpenTracks·Broccoli·Expense](seed-media-misc.md)
 
 ## 0. 전제
 
 ```bash
-SER="${SERIAL:-emulator-5554}"
+SER="${SERIAL:?확인한 시험 AVD의 serial을 지정하세요}"
 adb -s "$SER" root >/dev/null 2>&1   # google_apis 이미지 → 루트 가능. on-device /system/bin/sqlite3 사용
-has(){ adb -s "$SER" shell pm list packages | grep -q "package:$1"; }   # 설치 여부
+has(){ adb -s "$SER" shell pm list packages | grep -Fxq "package:$1"; }   # 설치 여부
 ```
 - 시더는 **설치된 앱만** 처리: 각 앱 블록을 `has <pkg> && { ... }` 로 감싼다(선택 설치/`--only` 호환).
 - 루트가 안 되는 환경이면 app-sqlite 시딩은 skip + 경고(provider/intent/files 계열은 일부 동작).
@@ -84,7 +79,7 @@ done'
 
 RetroMusic mp3 는 호스트에서 ffmpeg `anullsrc` 무음 mp3 + ID3 로 1회 생성. ffmpeg 미존재 시 그 앱만 skip + 경고. 상세 seed-media-misc.md.
 
-## 8. 검증 (§8 에서 인용)
+## 8. 검증
 
 ```bash
 adb -s "$SER" shell "content query --uri content://com.android.contacts/data/phones --projection display_name:data1"        # 연락처

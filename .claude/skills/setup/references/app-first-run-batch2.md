@@ -1,8 +1,8 @@
-# 앱별 첫 실행 온보딩 관찰 (§5-a, batch 2)
+# 앱별 첫 실행 온보딩 관찰 — 두 번째 AVD 실측
 
 U1이 라이브로 확정한 신규 navigable 27종(F-Droid 20 + PlayStore standalone-APK 7)의 첫 실행 온보딩을 Pixel6-3(`emulator-5558`)에서 1회씩 실측한 기록. 기존 12종(retromusic/settings/deskclock/dialer/opentracks/joplin/markor/osmand/tasks/vlc/maps/youtube.music)은 [app-first-run.md](app-first-run.md)에 이미 문서화돼 있어 이 문서의 대상이 아니다.
 
-**공용 규약은 [app-first-run.md](app-first-run.md) 상단과 동일**(좌표 하드코딩 금지·dump→bounds tap, `&amp;` 정규화, `monkey -c LAUNCHER` no-op이므로 `am start -n`, 지도류는 dump 실패 시 스크린샷+픽셀 스캔) — Pixel6-3에서 실측했다는 점만 다르다. 헬퍼는 `_skill_pixel6_3_20260714/helper.sh`(SERIAL=emulator-5558) + `dump_and_find.py`.
+**공용 규약은 [첫 실행 관찰](app-first-run.md)과 동일**(좌표 하드코딩 금지·dump→bounds tap, `&amp;` 정규화, `monkey -c LAUNCHER` no-op이므로 `am start -n`, 지도류는 dump 실패 시 스크린샷+픽셀 스캔) — Pixel6-3에서 실측했다는 점만 다르다. 헬퍼는 `_skill_pixel6_3_20260714/helper.sh`(SERIAL=emulator-5558) + `dump_and_find.py`.
 
 ## 이번 라운드에서 추가로 확인된 공용 규약(12종 문서에는 없던 것)
 

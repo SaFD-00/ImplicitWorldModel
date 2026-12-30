@@ -1,19 +1,19 @@
-# 앱별 첫 실행 온보딩 관찰 (§5-a)
+# 앱별 첫 실행 온보딩 관찰
 
-카탈로그 앱 12종(system 2 + F-Droid/PlayStore 10)을 §5 설치 직후, §6-e 시드 이전에 1회씩 실행해 온보딩(캐러셀/로그인유도/특수퍼미션)을 통과하고 "탐색 가능 상태"에 도달하는 절차를 실측한 기록. SKILL.md §5-a 에서 위임.
+과거 AVD의 첫 실행 화면을 관찰한 기록이다. 적용하려면 [기기 준비](device.md)에서 확인한 시험 AVD와 현재 앱 화면을 대조한다. 아래 앱 판정은 당시 버전과 설치 상태를 기준으로 한다.
 
 ## 공용 규약
 
-- **설치 시점 권한**: §5 의 `adb install -r -g` 가 런타임 퍼미션을 선grant 하므로, 이 문서의 앱들은 대부분 별도 퍼미션 다이얼로그 없이 온보딩만 통과하면 된다.
-- **좌표 하드코딩 금지**: 버튼 위치는 해상도/버전에 따라 바뀐다. `adb shell uiautomator dump /sdcard/window_dump.xml && adb pull /sdcard/window_dump.xml` 로 덤프 후 버튼 텍스트 노드의 `bounds="[x1,y1][x2,y2]"` 중심을 계산해 `input tap`. 이 라운드에서 실제 쓴 헬퍼: `_skill_verify_20260714/helper.sh`(`shot`/`dumpui`/`findtext`/`tapcenter`/`launch`/`fstop`) + `dump_and_find.py`(`&amp;` 등 XML 엔티티를 `html.unescape` 로 정규화해 텍스트 매칭).
+- **설치 시점 권한**: 설치 옵션과 Android 버전에 따라 첫 실행 권한 화면이 달라질 수 있다.
+- **좌표 확인**: 현재 UI dump에서 텍스트 노드의 bounds를 확인하거나 해당 기기의 스크린샷으로 위치를 확인한다.
 - **XML 이스케이프 주의**: uiautomator dump 는 `&`를 `&amp;`로 이스케이프한다. 텍스트를 직접 grep 할 때(예: 버튼 라벨에 `&`가 있는 경우) 이스케이프된 형태로 매칭하거나 `dump_and_find.py`처럼 `html.unescape` 로 정규화해야 한다.
-- **launch 커맨드**: 프로토콜 기본값 `monkey -p <pkg> -c android.intent.category.LAUNCHER 1` 은 이 환경(emulator-5556)에서 **12개 앱 전부 no-op**(포커스 변화 없음, `pidof` 로 미기동 확인)이었다. 대신 `am start -n <resolved-activity>` 를 쓴다:
+- **앱 실행**: 당시 AVD에서는 `monkey -p … -c android.intent.category.LAUNCHER 1` 뒤에도 포커스가 바뀌지 않았다. 해당 launcher activity를 찾아 실행한 명령은 아래와 같다.
   ```bash
   ACT=$(adb -s "$SERIAL" shell cmd package resolve-activity --brief "$PKG" | tail -1)
   adb -s "$SERIAL" shell am start -n "$ACT"
   ```
 - **멱등성 확인법**: 온보딩 통과 후 `am force-stop <pkg>` → 재실행 → 온보딩이 재출현하지 않고 바로 메인 화면으로 직행하는지 확인. 이 라운드 12앱 중 11개는 1회성(재출현 없음), YouTube Music 만 예외(아래 참조).
-- **지도류 앱의 uiautomator dump 실패**: 연속 애니메이션(위치 마커 펄스 등)이 있는 화면에서 `uiautomator dump`가 `ERROR: could not get idle state.`로 계속 실패할 수 있다(OsmAnd 실측, 다른 11개 앱은 전부 정상). 이 경우 dump 기반 bounds 추출을 포기하고 **스크린샷 + 픽셀 스캔**으로 우회한다: `adb exec-out screencap -p`로 이미지를 받아 `python3 PIL`로 버튼 색상 밴드(예: 링크색 파란 텍스트)를 스캔해 실제 bounds 를 역산한다. 눈대중 좌표 추정은 실패하기 쉽다(OsmAnd 사례에서 5회 이상 무반응 tap 발생) — 픽셀 스캔이 신뢰도가 높다.
+- **지도류 앱의 uiautomator dump 실패**: 연속 애니메이션(위치 마커 펄스 등)이 있는 화면에서 `uiautomator dump`가 `ERROR: could not get idle state.`로 계속 실패할 수 있다(OsmAnd 실측, 다른 11개 앱은 전부 정상). 이 경우 dump 기반 bounds 추출을 포기하고 **스크린샷 + 픽셀 스캔**으로 우회한다: `adb -s "$SERIAL" exec-out screencap -p`로 이미지를 받아 `python3 PIL`로 버튼 색상 밴드(예: 링크색 파란 텍스트)를 스캔해 실제 bounds 를 역산한다. 눈대중 좌표 추정은 실패하기 쉽다(OsmAnd 사례에서 5회 이상 무반응 tap 발생) — 픽셀 스캔이 신뢰도가 높다.
 
 ---
 
@@ -38,7 +38,7 @@
 - **통과 커맨드**: `am start -n com.google.android.apps.maps/com.google.android.maps.MapsActivity` → `SKIP` bounds 중심 tap.
 - **탐색 가능 앵커**: 검색창(`Search here`), `Layers`/`Re-center`/`Directions`, 하단 탭 `Explore`/`Go`/`Saved`/`Contribute`/`Updates`.
 - **판정**: **no-login-usable로 재분류**. `SKIP` 이후 검색/경로안내/익스플로어 피드까지 로그인 없이 전부 동작 확인(부가 기능인 즐겨찾기 저장·검색 기록 동기화만 로그인 필요).
-- **특이사항**: `references/google-login.md` 의 기존 가정(로그인 필요 6종에 Maps 미포함이지만 과거 `login-wall` 추정이 있었다면)과 달리 이번 재검증으로 로그인 없이 완전 탐색 가능함이 확인됨 — **`google-login.md` 자체는 이번 라운드에서 갱신하지 않는다**(별도 결정 필요, out of scope).
+- **특이사항**: 당시 테스트에서는 Google 계정 없이 지도 화면까지 진입했다.
 
 ## 4. com.google.android.apps.youtube.music (YouTube Music) — 비멱등 예외
 
@@ -97,7 +97,7 @@
 - **통과 커맨드**: `am start -n org.tasks/com.todoroo.astrid.activity.TaskListActivity` → `Continue without sync` 텍스트 노드 상위 clickable 영역 tap.
 - **탐색 가능 앵커**: `+` FAB, 정렬/검색/마이크 툴바.
 - **판정(온보딩만)**: no-login-usable — "Continue without sync" 로 로그인 없이 CRUD 가능.
-- **알려진 collector 이슈(온보딩과 별개)**: 시드 데이터(mg-seed 4건)가 정상 렌더링된 `TaskListActivity` 화면에서도 **`monkey-collect run` 수집 시 Step 0 무한 정체**가 관측됨(interactable-element 판정이 "no interactable"로 declining → back press → 앱 종료로 오인 → 외부앱 스톰 반복). 이는 온보딩/시드 문제가 아니라 collector 코드(screen_matching/UI 파서) 레벨 이슈로 추정 — 미해결, 별도 트래킹 필요. 상세는 SKILL.md Troubleshooting 표 및 [run-and-verify.md](run-and-verify.md).
+- **당시 수집 관찰**: 시드 항목이 표시된 화면에서도 이전 수집기가 첫 스텝에서 정체된 사례가 있었다. 현재 수집기 재현은 [수집 절차](../../run-experiment/references/collector.md)를 따른다.
 
 ## 12. org.videolan.vlc (VLC)
 

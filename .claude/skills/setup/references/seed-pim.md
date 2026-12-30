@@ -1,8 +1,8 @@
 # 더미 데이터 시드 — PIM (연락처 · 시계 알람 · 캘린더 · SMS)
 
-공용 규약은 [seed-helpers.md](seed-helpers.md). `SER="${SERIAL:-emulator-5554}"`, `adb -s "$SER" root` 전제. 레시피는 MobileGPT-V2 의 `setup-emulator`(Pixel6/API36)에서 가져와 Monkey-Collector(Pixel6-2/API33)에서 재검증.
+과거 AVD에서 확인한 레시피다. 현재 앱·DB 스키마를 대조하고 [공용 seed 절차](seed-helpers.md#0-전제)에서 확인한 시험 AVD의 `SER`를 사용한다.
 
-> **MC 카탈로그**: 연락처(Simple Contacts)·Simple Calendar 는 설치됨(검증 완료). Simple Clock·Simple SMS 는 현재 카탈로그 미포함이라 `has` 가드로 자연 skip — 추가되면 아래 레시피가 그대로 동작한다.
+> 앱별 레시피를 적용하기 전에 현재 카탈로그와 대상 AVD의 실제 설치 상태를 확인한다.
 
 ---
 
